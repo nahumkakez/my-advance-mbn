@@ -102,16 +102,10 @@ def init_db():
     conn.commit()
     conn.close()
 
-def get_db():
-    database_url = os.getenv("DATABASE_URL")
-    if database_url:
-        # PostgreSQL en production
-        conn = psycopg2.connect(database_url)
-        conn.cursor_factory = psycopg2.extras.RealDictCursor
-        return conn
+from db_compat import get_db
     else:
         # SQLite en local
-        conn = sqlite3.connect(DB_NAME)
+        conn = get_db()
         conn.row_factory = sqlite3.Row
         return conn
 
@@ -511,9 +505,11 @@ def auth():
 
         flash("Identifiants incorrects.", "error")
     return render_template("auth.html")
+init_db()
+
 if __name__ == "__main__":
-    init_db()
-    app.run(debug=True)
+    app.run(host='0.0.0.0', port=int(os.getenv('PORT', 5000)))
+
 
 
 
