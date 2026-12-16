@@ -1,0 +1,33 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div style="text-align: center; margin-bottom: 30px;">
+    <h2 style="font-size: 2rem; border: none;">Connexion Client</h2>
+    <p style="color: #888;">Accédez à votre espace de demande d'avance</p>
+</div>
+
+<div style="max-width: 450px; margin: 0 auto; background: #111; padding: 30px; border-radius: 12px; border: 1px solid #333; box-shadow: 0 0 30px rgba(217, 4, 41, 0.2); animation: slideUp 0.6s ease-out;">
+    <form method="POST" action="/login_client">
+        <label>Numéro de téléphone</label>
+        <input type="text" name="telephone" placeholder="Ex: 0812345678" required>
+
+        <label>Mot de passe</label>
+        <input type="password" name="password" placeholder="••••••••" required>
+
+        <button type="submit" style="width: 100%; margin-top: 10px;">Se connecter</button>
+    </form>
+
+    <p style="text-align: center; margin-top: 20px; font-size: 0.9em;">
+        <a href="/">Pas encore de compte ? <a href="/register_client">S'inscrire</a> | Retour à l'accueil</a>
+    </p>
+</div>
+
+<style>
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+
+

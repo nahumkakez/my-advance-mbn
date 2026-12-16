@@ -1,0 +1,130 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBN Service - My Advance</title>
+    <style>
+        :root {
+            --noir-profond: #0a0a0a;
+            --gris-metal: #1a1a1a;
+            --rouge-mbn: #d90429;
+            --rouge-fonce: #9e011c;
+            --argent: #e0e0e0;
+            --blanc: #ffffff;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--noir-profond);
+            color: var(--argent);
+            margin: 0; padding: 0; line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+            border-bottom: 3px solid var(--rouge-mbn);
+            padding: 1rem 2rem;
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 4px 15px rgba(217, 4, 41, 0.3);
+        }
+        .logo-container { display: flex; align-items: center; gap: 15px; text-decoration: none; }
+        .logo-img {
+            height: 70px; width: auto;
+            animation: floatLogo 3s ease-in-out infinite, glowLogo 2s ease-in-out infinite alternate;
+        }
+        @keyframes floatLogo {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+        @keyframes glowLogo {
+            from { filter: drop-shadow(0 0 5px rgba(255,255,255,0.3)); }
+            to { filter: drop-shadow(0 0 15px rgba(217,4,41,0.8)); }
+        }
+        .header-title {
+            font-size: 1.8rem; font-weight: 900; color: var(--blanc);
+            margin: 0; text-transform: uppercase; letter-spacing: 2px;
+        }
+        .header-title span { color: var(--rouge-mbn); }
+        main {
+            max-width: 1100px; margin: 2rem auto; padding: 2rem;
+            background-color: var(--gris-metal);
+            border-radius: 12px; border: 1px solid #333;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+        h2, h3 {
+            color: var(--blanc); border-bottom: 2px solid var(--rouge-mbn);
+            padding-bottom: 10px; margin-top: 0;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        label {
+            display: block; margin-bottom: 8px; font-weight: bold;
+            color: var(--argent); text-transform: uppercase; font-size: 0.9rem;
+        }
+        input[type="text"], input[type="number"], input[type="date"], input[type="password"], select {
+            width: 100%; max-width: 400px; padding: 12px; margin-bottom: 18px;
+            border: 1px solid #444; border-radius: 6px; font-size: 1rem;
+            background-color: #111; color: var(--blanc);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none; border-color: var(--rouge-mbn);
+            box-shadow: 0 0 8px rgba(217,4,41,0.5);
+        }
+        button, .btn {
+            background: linear-gradient(45deg, var(--rouge-fonce), var(--rouge-mbn));
+            color: var(--blanc); padding: 12px 24px; border: none; border-radius: 6px;
+            cursor: pointer; font-size: 1rem; font-weight: bold;
+            text-transform: uppercase; text-decoration: none; display: inline-block;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(217,4,41,0.3);
+        }
+        button:hover, .btn:hover {
+            background: var(--rouge-mbn); transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(217,4,41,0.6); text-decoration: none;
+        }
+        .btn-success { background: linear-gradient(45deg, #1b5e20, #2e7d32); }
+        .btn-success:hover { background: #2e7d32; }
+        .btn-secondary { background: linear-gradient(45deg, #444, #666); }
+        .btn-secondary:hover { background: #666; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #111; border: 1px solid #333; }
+        th { background-color: var(--rouge-mbn); color: var(--blanc); padding: 15px; text-transform: uppercase; font-size: 0.85rem; border: 1px solid #444; }
+        td { padding: 12px; border: 1px solid #333; color: var(--argent); }
+        tr:hover td { background-color: #1f1f1f; }
+        .flash-message { padding: 18px; margin-bottom: 20px; border-radius: 6px; font-weight: bold; text-align: center; font-size: 1.05rem; border-left: 6px solid; }
+        .flash-success { background-color: #0f3d1a; color: #a5d6a7; border-color: #4caf50; }
+        .flash-error { background-color: #4a0f15; color: #ef9a9a; border-color: var(--rouge-mbn); }
+        a { color: var(--rouge-mbn); text-decoration: none; font-weight: 600; transition: color 0.3s; }
+        a:hover { color: var(--blanc); text-decoration: underline; }
+        footer { text-align: center; padding: 25px; color: #666; font-size: 0.9rem; border-top: 1px solid #222; margin-top: 40px; }
+        @media print {
+            header, footer, button, .btn, .no-print { display: none !important; }
+            body { background: white; color: black; }
+            main { box-shadow: none; border: none; background: white; }
+            th, td { color: black; border-color: #ccc; }
+            th { background: #ddd; color: black; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/" class="logo-container">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="MBN Service Logo" class="logo-img">
+            <div class="header-title">MBN <span>SERVICE</span></div>
+        </a>
+    </header>
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer>&copy; 2026 MBN Service - Réussir dans l'intégrité. Tous droits réservés.</footer>
+</body>
+</html>
+
+

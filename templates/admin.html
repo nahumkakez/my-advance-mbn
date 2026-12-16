@@ -1,0 +1,203 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h2>Espace Administrateur</h2>
+<p><a href="/logout">Déconnexion</a></p>
+
+<div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin-bottom: 20px; border-left: 5px solid #2196f3;">
+    <form method="GET" action="/admin" style="display: flex; gap: 10px; align-items: center;">
+        <label style="margin-bottom: 0; font-weight: bold; color: #0d47a1;">Consulter le mois :</label>
+        <select name="mois" style="margin-bottom: 0; padding: 8px; font-size: 1em;" onchange="this.form.submit()">
+            {% set mois_liste = ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06'] %}
+            {% for m in mois_liste %}
+                <option value="{{ m }}" {% if m == mois_filtre %}selected{% endif %}>
+                    {% if m[-2:] == '01' %}Janvier{% elif m[-2:] == '02' %}Février{% elif m[-2:] == '03' %}Mars{% elif m[-2:] == '04' %}Avril{% elif m[-2:] == '05' %}Mai{% elif m[-2:] == '06' %}Juin{% elif m[-2:] == '07' %}Juillet{% elif m[-2:] == '08' %}Août{% elif m[-2:] == '09' %}Septembre{% elif m[-2:] == '10' %}Octobre{% elif m[-2:] == '11' %}Novembre{% elif m[-2:] == '12' %}Décembre{% endif %} {{ m[:4] }}
+                </option>
+            {% endfor %}
+            {% for m in mois_disponibles %}
+                {% if m['mois'] not in mois_liste %}
+                    <option value="{{ m['mois'] }}" {% if m['mois'] == mois_filtre %}selected{% endif %}>{{ m['mois'] }}</option>
+                {% endif %}
+            {% endfor %}
+        </select>
+        <span style="color: #555; font-size: 0.9em;">(Les statistiques ci-dessous correspondent au mois sélectionné)</span>
+    </form>
+</div>
+
+<div style="display: flex; gap: 20px; margin-bottom: 30px;">
+    <div style="flex: 1; background: #e3f2fd; padding: 20px; border-radius: 8px; text-align: center; border-left: 5px solid #2196f3;">
+        <h3 style="margin: 0; color: #0d47a1;">Total Demandes</h3>
+        <p style="font-size: 2rem; font-weight: bold; margin: 10px 0 0 0; color: #0d47a1;">{{ total_demandes }}</p>
+    </div>
+    <div style="flex: 1; background: #e8f5e9; padding: 20px; border-radius: 8px; text-align: center; border-left: 5px solid #4caf50;">
+        <h3 style="margin: 0; color: #1b5e20;">Validées</h3>
+        <p style="font-size: 2rem; font-weight: bold; margin: 10px 0 0 0; color: #1b5e20;">{{ total_validees }}</p>
+    </div>
+    <div style="flex: 1; background: #fff3e0; padding: 20px; border-radius: 8px; text-align: center; border-left: 5px solid #ff9800;">
+        <h3 style="margin: 0; color: #e65100;">En cours</h3>
+        <p style="font-size: 2rem; font-weight: bold; margin: 10px 0 0 0; color: #e65100;">{{ total_en_cours }}</p>
+    </div>
+</div>
+
+<div style="display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap;">
+    <div style="flex: 1; min-width: 250px; background: #f8f9fa; padding: 15px; border-radius: 5px;">
+        <h3>Ajouter une société</h3>
+        <form method="POST" action="/admin/ajouter_societe" style="display: flex; gap: 10px; align-items: center;">
+            <input type="text" name="nom_societe" placeholder="Nom" required style="margin-bottom: 0; flex: 1;">
+            <button type="submit">+</button>
+        </form>
+    </div>
+
+    <div style="flex: 1; min-width: 250px; background: #f8f9fa; padding: 15px; border-radius: 5px;">
+        <h3>Ajouter une affectation</h3>
+        <form method="POST" action="/admin/ajouter_emplacement" style="display: flex; gap: 10px; align-items: center;">
+            <input type="text" name="nom_emplacement" placeholder="Ville" required style="margin-bottom: 0; flex: 1;">
+            <button type="submit">+</button>
+        </form>
+    </div>
+
+    <div style="flex: 1; min-width: 250px; background: #f8f9fa; padding: 15px; border-radius: 5px;">
+        <h3>Ajouter une zone</h3>
+        <form method="POST" action="/admin/ajouter_zone" style="display: flex; flex-direction: column; gap: 10px;">
+            <input type="text" name="nom_zone" placeholder="Nom de la zone" required style="margin-bottom: 0;">
+            <select name="societe_id" required style="margin-bottom: 0;">
+                <option value="" disabled selected>Choisir la société</option>
+                {% for s in societes %}
+                    <option value="{{ s['id'] }}">{{ s['nom'] }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Ajouter</button>
+        </form>
+    </div>
+</div>
+
+<div style="background: #fdfdfe; padding: 20px; border-radius: 5px; border: 1px solid #ddd; margin-bottom: 30px;">
+    <h3>Gestion des sociétés, zones et exports</h3>
+    
+    {% for s in societes %}
+        <div style="border: 1px solid #eee; padding: 10px; margin-bottom: 10px; border-radius: 4px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; background: #e9ecef; padding: 10px; border-radius: 4px;">
+                <strong>{{ s['nom'] }}</strong>
+                <div style="display: flex; gap: 10px;">
+                    <a href="/admin/export_excel/{{ s['id'] }}?mois={{ mois_filtre }}" class="btn btn-success" style="padding: 5px 10px; font-size: 0.9em;">
+                        Exporter Excel ({{ mois_filtre }})
+                    </a>
+                    <a href="/admin/supprimer_societe/{{ s['id'] }}" 
+                       onclick="return confirm('Supprimer cette société et TOUTES ses zones ?');"
+                       style="color: #dc3545; text-decoration: none; font-size: 0.9em; align-self: center;">
+                       Supprimer
+                    </a>
+                </div>
+            </div>
+            
+            <div style="padding: 10px; display: flex; flex-wrap: wrap; gap: 10px;">
+                {% set zones_societe = [] %}
+                {% for z in zones %}
+                    {% if z['societe_nom'] == s['nom'] %}
+                        {% set _ = zones_societe.append(z) %}
+                        <div style="background: white; border: 1px solid #ccc; padding: 5px 10px; border-radius: 15px; font-size: 0.9em; display: flex; align-items: center; gap: 8px;">
+                            {{ z['nom'] }}
+                            <a href="/admin/supprimer_zone/{{ z['id'] }}" 
+                               onclick="return confirm('Supprimer cette zone ?');"
+                               style="color: #dc3545; text-decoration: none; font-weight: bold;">
+                               ×
+                            </a>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if zones_societe|length == 0 %}
+                    <span style="color: #777; font-style: italic; font-size: 0.9em;">Aucune zone configurée.</span>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 20px;">
+    {% for nom_societe, devises in totaux_accordes.items() %}
+        {% if devises['USD'] > 0 or devises['CDF'] > 0 %}
+        <div style="background: #e8f5e9; border-left: 5px solid #4caf50; padding: 15px; border-radius: 5px; flex: 1; min-width: 250px;">
+            <h4 style="margin: 0 0 10px 0; color: #1b5e20; font-size: 1.1em; border-bottom: 1px solid #c8e6c9; padding-bottom: 5px;">{{ nom_societe }}</h4>
+            <div style="display: flex; justify-content: space-between;">
+                <div>
+                    <span style="font-size: 0.8em; color: #555;">Total USD</span><br>
+                    <span style="font-size: 1.2em; font-weight: bold; color: #2e7d32;">{{ "%.2f"|format(devises['USD']) }} $</span>
+                </div>
+                <div style="text-align: right;">
+                    <span style="font-size: 0.8em; color: #555;">Total CDF</span><br>
+                    <span style="font-size: 1.2em; font-weight: bold; color: #2e7d32;">{{ "%.2f"|format(devises['CDF']) }} FC</span>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% endfor %}
+</div>
+
+<h3>Demandes reçues (Mois : {{ mois_filtre }})</h3>
+<table border="1" cellpadding="8" style="width: 100%; border-collapse: collapse; text-align: left;">
+    <tr style="background: #e9ecef;">
+        <th>Code</th>
+        <th>Demandeur</th>
+        <th>Affectation</th>
+        <th>Zone</th>
+        <th>Montant demandé</th>
+        <th>Statut actuel</th>
+        <th>Action (Traiter)</th>
+    </tr>
+    
+    {% set current_societe = namespace(name="") %}
+    
+    {% for d in demandes %}
+        {% if d['societe'] != current_societe.name %}
+            {% set current_societe.name = d['societe'] %}
+            <tr style="background: #d1ecf1;">
+                <td colspan="7" style="padding: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 1.1em; color: #0c5460;">
+                        <span>Société : {{ d['societe'] }}</span>
+                        <span style="font-size: 0.9em; background: #fff; padding: 4px 8px; border-radius: 4px; color: #28a745; border: 1px solid #c3e6cb;">
+                            Total : {{ "%.2f"|format(totaux_accordes[d['societe']]['USD']) }} $ / {{ "%.2f"|format(totaux_accordes[d['societe']]['CDF']) }} FC
+                        </span>
+                    </div>
+                </td>
+            </tr>
+        {% endif %}
+        
+        <tr>
+            <td><strong>{{ d['code_suivi'] }}</strong></td>
+            <td>{{ d['nom_complet'] }}</td>
+            <td>{{ d['emplacement'] }}</td>
+            <td>{{ d['zone_travail'] }}</td>
+            <td>{{ "%.2f"|format(d['montant']) }} {{ d['devise'] }}</td>
+            <td>
+                <span style="font-weight: bold; 
+                    {% if d['statut'] == 'Validée' %} color: #28a745; 
+                    {% elif d['statut'] == 'Rejetée' %} color: #dc3545; 
+                    {% else %} color: #fd7e14; {% endif %}">
+                    {{ d['statut'] }}
+                </span>
+            </td>
+            <td>
+                {% if d['vu_par_utilisateur'] == 1 %}
+                    <span style="color: #721c24; background: #f8d7da; padding: 5px 10px; border-radius: 4px; font-size: 0.9em; font-weight: bold;">
+                        Décision verrouillée
+                    </span>
+                {% else %}
+                    <form method="POST" action="/admin/traiter/{{ d['id'] }}" style="display: flex; gap: 5px; align-items: center;">
+                        <select name="statut" style="margin-bottom: 0; width: auto;">
+                            <option value="Validée">Valider</option>
+                            <option value="Rejetée">Rejeter</option>
+                        </select>
+                        <input type="number" name="montant_accorde" step="0.01" 
+                               placeholder="Optionnel ({{ d['montant'] }})" 
+                               style="margin-bottom: 0; width: 120px;">
+                        <button type="submit">OK</button>
+                    </form>
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+</table>
+{% endblock %}
+
+
+

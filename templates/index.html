@@ -1,0 +1,108 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <span style="color: #e0e0e0;">Connecte en tant que : <strong>{{ session.get('client_nom') or session.get('client_telephone') }}</strong></span>
+    <a href="/logout_client" class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.85rem;">Se deconnecter</a>
+</div><h2>Demande d'avance sur salaire</h2>
+<p style='text-align:right;'><a href='/logout_client'>Se deconnecter</a></p>
+
+<form method="POST" action="/" id="form-demande">
+    <label>Date de la demande :</label>
+    <input type="date" name="date" required><br><br>
+
+    <label>Nom complet :</label>
+    <input type="text" name="nom_complet" required><br><br>
+
+    <label>Affectation (Ville) :</label>
+    <select name="emplacement" required>
+        <option value="" disabled selected>Sélectionnez votre ville</option>
+        {% for e in emplacements %}
+            <option value="{{ e['nom'] }}">{{ e['nom'] }}</option>
+        {% endfor %}
+    </select><br><br>
+
+    <!-- Ordre modifié : La Société passe avant la Zone -->
+    <label>Société :</label>
+    <select name="societe" id="societe-select" required>
+        <option value="" disabled selected>Sélectionnez votre société</option>
+        {% for s in societes %}
+            <option value="{{ s['nom'] }}">{{ s['nom'] }}</option>
+        {% endfor %}
+    </select><br><br>
+
+    <label>Zone de travail :</label>
+    <select name="zone_travail" id="zone-select" required disabled>
+        <option value="" disabled selected>Sélectionnez d'abord une société</option>
+    </select><br><br>
+
+    <label>Montant souhaité :</label>
+    <input type="number" step="0.01" name="montant" required style="width: 150px;">
+    <select name="devise" required>
+        <option value="USD">USD ($)</option>
+        <option value="CDF">CDF (FC)</option>
+    </select><br><br>
+
+    <button type="submit" id="btn-submit">Envoyer la demande</button>
+</form>
+
+<hr>
+<p><a href="/suivi">Suivre une demande</a></p>
+
+
+<!-- SCRIPT POUR LES LISTES DÉPENDANTES -->
+<script>
+    // On récupère toutes les zones depuis le serveur
+    const toutesLesZones = [
+        {% for z in zones %}
+            { nom: "{{ z['nom'] }}", societe: "{{ z['societe_nom'] }}" },
+        {% endfor %}
+    ];
+
+    const societeSelect = document.getElementById('societe-select');
+    const zoneSelect = document.getElementById('zone-select');
+
+    societeSelect.addEventListener('change', function() {
+        const societeChoisie = this.value;
+        
+        // On vide la liste actuelle
+        zoneSelect.innerHTML = '';
+        
+        if (!societeChoisie) {
+            zoneSelect.innerHTML = '<option value="" disabled selected>Sélectionnez d\'abord une société</option>';
+            zoneSelect.disabled = true;
+            return;
+        }
+
+        // On filtre les zones pour ne garder que celles de la société choisie
+        const zonesFiltrees = toutesLesZones.filter(z => z.societe === societeChoisie);
+
+        if (zonesFiltrees.length === 0) {
+            zoneSelect.innerHTML = '<option value="" disabled selected>Aucune zone pour cette société</option>';
+            zoneSelect.disabled = true;
+        } else {
+            zoneSelect.innerHTML = '<option value="" disabled selected>Sélectionnez votre zone</option>';
+            zonesFiltrees.forEach(z => {
+                const option = document.createElement('option');
+                option.value = z.nom;
+                option.textContent = z.nom;
+                zoneSelect.appendChild(option);
+            });
+            zoneSelect.disabled = false;
+        }
+    });
+
+    // Empêcher le double-clic sur le bouton d'envoi
+    document.getElementById('form-demande').addEventListener('submit', function() {
+        let btn = document.getElementById('btn-submit');
+        btn.disabled = true;
+        btn.innerText = "Envoi en cours...";
+        btn.style.backgroundColor = "#95a5a6";
+    });
+</script>
+{% endblock %}
+
+
+
+
+
+

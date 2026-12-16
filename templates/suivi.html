@@ -1,0 +1,77 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h2>Suivi de demande</h2>
+
+<form method="POST" action="/suivi" style="margin-bottom: 20px;">
+    <input type="text" name="code_suivi" placeholder="Entrez votre code" 
+           value="{{ request.form.code_suivi or '' }}" required style="width: 250px;">
+    <button type="submit">Rechercher</button>
+</form>
+
+{% if demande %}
+    {% if demande['est_sourdine'] == 1 %}
+        <div style="border: 1px solid #bee5eb; padding: 20px; border-radius: 5px; max-width: 500px; background: #d1ecf1; color: #0c5460; text-align: center;">
+            <h3 style="margin-top: 0;">🔇 Demande en sourdine</h3>
+            <p>Votre demande a bien été enregistrée.</p>
+            <p>Elle sera transmise à l'administration à partir du <strong>10 du mois</strong>.</p>
+            <p style="font-size: 0.9em; margin-bottom: 0;">Code : {{ demande['code_suivi'] }}</p>
+        </div>
+    {% elif demande['statut'] == 'En cours de traitement' %}
+        <div style="border: 1px solid #ffeeba; padding: 20px; border-radius: 5px; max-width: 500px; background: #fff3cd; color: #856404; text-align: center;">
+            <h3 style="margin-top: 0;">⏳ En cours de traitement</h3>
+            <p>Votre demande a bien été reçue et est en attente de décision.</p>
+            <p style="font-size: 0.9em; margin-bottom: 0;">Code : {{ demande['code_suivi'] }}</p>
+        </div>
+    {% else %}
+        <div style="border: 1px solid #ccc; padding: 20px; border-radius: 5px; max-width: 500px; background: #fafafa;">
+            <h3>Détails de la demande {{ demande['code_suivi'] }}</h3>
+            <p><strong>Nom :</strong> {{ demande['nom_complet'] }}</p>
+            <p><strong>Affectation :</strong> {{ demande['emplacement'] }}</p>
+            <p><strong>Zone de travail :</strong> {{ demande['zone_travail'] }}</p>
+            
+            <div style="background: white; border: 1px solid #ddd; padding: 15px; border-radius: 5px; margin: 15px 0;">
+                <p style="margin: 0 0 10px 0;">
+                    <strong>Montant sollicité :</strong> 
+                    <span style="font-size: 1.2em; color: #333;">
+                        {{ "%.2f"|format(demande['montant']) }} {{ demande['devise'] }}
+                    </span>
+                </p>
+                {% if demande['montant_accorde'] %}
+                    <p style="margin: 0; border-top: 1px dashed #ccc; padding-top: 10px;">
+                        <strong>Montant approuvé :</strong> 
+                        <span style="font-size: 1.2em; color: #28a745; font-weight: bold;">
+                            {{ "%.2f"|format(demande['montant_accorde']) }} {{ demande['devise'] }}
+                        </span>
+                    </p>
+                {% endif %}
+            </div>
+
+            <p><strong>Statut :</strong> 
+                <span style="font-weight: bold; 
+                    {% if demande['statut'] == 'Validée' %} color: #28a745; 
+                    {% elif demande['statut'] == 'Rejetée' %} color: #dc3545; 
+                    {% endif %}">
+                    {{ demande['statut'] }}
+                </span>
+            </p>
+            
+            {% if demande['message_admin'] %}
+                <div style="background: #eee; padding: 10px; margin-top: 15px; border-left: 4px solid #333;">
+                    <strong>Message :</strong><br>{{ demande['message_admin'] }}
+                </div>
+            {% endif %}
+
+            <div style="margin-top: 15px; font-size: 0.8em; color: #777; text-align: center;">
+                La consultation verrouille la décision.
+            </div>
+            
+            <div style="margin-top: 20px; text-align: right;" class="no-print">
+                <button onclick="window.print()" class="btn btn-secondary">Imprimer / PDF</button>
+            </div>
+        </div>
+    {% endif %}
+{% endif %}
+{% endblock %}
+
+
+

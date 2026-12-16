@@ -1,0 +1,7 @@
+﻿Flask
+python-dotenv
+openpyxl
+Werkzeug
+Flask-Limiter
+psycopg2-binary
+gunicorn

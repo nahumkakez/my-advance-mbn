@@ -1,0 +1,65 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; flex-wrap:wrap; gap:10px;">
+    <h2 style="border:none; margin:0;">Demandes reçues ({{ mois_filtre }})</h2>
+    <div style="display:flex; align-items:center; gap:10px;">
+        <a href="/admin" class="btn btn-secondary">Tableau de bord</a>
+        <a href="/admin/demandes" class="btn ">Demandes</a>
+        <a href="/admin/parametres" class="btn btn-secondary">Paramètres</a>
+        <span style="width:1px; height:30px; background:#444; margin:0 5px;"></span>
+        <a href="/logout" class="btn btn-secondary" style="background:#444;">Déconnexion</a>
+    </div>
+</div>
+
+<form method="GET" action="/admin/demandes" style="margin-bottom:20px;">
+    <label>Mois :</label>
+    <select name="mois" onchange="this.form.submit()" style="max-width:250px;">
+        {% for m in mois_dispos %}
+        <option value="{{ m['mois'] }}" {% if m['mois']==mois_filtre %}selected{% endif %}>{{ m['mois'] }}</option>
+        {% endfor %}
+        <option value="{{ mois_filtre }}" selected>{{ mois_filtre }}</option>
+    </select>
+</form>
+
+<table>
+    <tr>
+        <th>Code</th><th>Demandeur</th><th>Affectation</th><th>Zone</th><th>Montant</th><th>Statut</th><th>Action</th>
+    </tr>
+    {% set current_societe = namespace(name="") %}
+    {% for d in demandes %}
+        {% if d['societe'] != current_societe.name %}
+            {% set current_societe.name = d['societe'] %}
+            <tr style="background:#2a0000;">
+                <td colspan="7" style="color:#ff5252; font-weight:bold; padding:12px;">SOCIETE : {{ d['societe'] }}</td>
+            </tr>
+        {% endif %}
+        <tr>
+            <td><strong>{{ d['code_suivi'] }}</strong></td>
+            <td>{{ d['nom_complet'] }}</td>
+            <td>{{ d['emplacement'] }}</td>
+            <td>{{ d['zone_travail'] }}</td>
+            <td>{{ "%.2f"|format(d['montant']) }} {{ d['devise'] }}</td>
+            <td>
+                <span style="font-weight:bold; {% if d['statut']=='Validée' %}color:#81c784;{% elif d['statut']=='Rejetée' %}color:#e57373;{% else %}color:#ffb74d;{% endif %}">
+                    {{ d['statut'] }}
+                </span>
+            </td>
+            <td>
+                {% if d['vu_par_utilisateur'] == 1 %}
+                    <span style="color:#e57373; font-weight:bold;">Verrouillée</span>
+                {% else %}
+                    <form method="POST" action="/admin/traiter/{{ d['id'] }}" style="display:flex; gap:5px;">
+                        <select name="statut" style="margin:0; width:auto;">
+                            <option value="Validée">Valider</option>
+                            <option value="Rejetée">Rejeter</option>
+                        </select>
+                        <input type="number" name="montant_accorde" step="0.01" placeholder="Montant" style="margin:0; width:110px;">
+                        <button type="submit" style="padding:8px 14px;">OK</button>
+                    </form>
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+</table>
+{% endblock %}
+
