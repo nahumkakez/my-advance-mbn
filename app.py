@@ -1,5 +1,6 @@
 ﻿from flask import Flask, render_template, request, redirect, url_for, flash, session, make_response
 import sqlite3
+from db_compat import get_db
 import psycopg2
 import psycopg2.extras
 
@@ -102,16 +103,7 @@ def init_db():
     conn.commit()
     conn.close()
 
-def get_db():
-    database_url = os.getenv("DATABASE_URL")
-    if database_url:
-        conn = psycopg2.connect(database_url)
-        conn.cursor_factory = psycopg2.extras.RealDictCursor
-        return conn
-    else:
-        conn = sqlite3.connect(DB_NAME)
-        conn.row_factory = sqlite3.Row
-        return conn
+
 def generer_code():
     return "MBN-" + ''.join(random.choices(string.ascii_uppercase + string.digits, k=5))
 
@@ -512,6 +504,8 @@ init_db()
 
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=int(os.getenv('PORT', 5000)))
+
+
 
 
 
