@@ -52,58 +52,53 @@ def normaliser_nom(nom):
 def init_db():
     conn = get_db()
     c = conn.cursor()
+    is_pg = bool(os.getenv("DATABASE_URL"))
     
-    # Détection du type de base
-    is_pg = hasattr(conn, "cursor_factory") and conn.cursor_factory == psycopg2.extras.RealDictCursor
-    
-    auto_inc = "SERIAL PRIMARY KEY" if is_pg else "INTEGER PRIMARY KEY AUTOINCREMENT"
-    real_type = "DOUBLE PRECISION" if is_pg else "REAL"
+    if is_pg:
+        pk = "SERIAL PRIMARY KEY"
+        num = "DOUBLE PRECISION"
+    else:
+        pk = "INTEGER PRIMARY KEY AUTOINCREMENT"
+        num = "REAL"
     
     c.execute(f"""CREATE TABLE IF NOT EXISTS demandes (
-        id {auto_inc},
+        id {pk},
         code_suivi TEXT UNIQUE NOT NULL,
         date TEXT NOT NULL,
         nom_complet TEXT NOT NULL,
         emplacement TEXT NOT NULL,
         zone_travail TEXT NOT NULL,
         societe TEXT NOT NULL,
-        montant {real_type} NOT NULL,
+        montant {num} NOT NULL,
         devise TEXT NOT NULL DEFAULT 'USD',
         statut TEXT DEFAULT 'En cours de traitement',
-        montant_accorde {real_type},
+        montant_accorde {num},
         message_admin TEXT,
         date_soumission TEXT NOT NULL,
         vu_par_utilisateur INTEGER DEFAULT 0,
         est_sourdine INTEGER DEFAULT 0
     )""")
-    
     c.execute(f"""CREATE TABLE IF NOT EXISTS societes (
-        id {auto_inc},
+        id {pk},
         nom TEXT UNIQUE NOT NULL
     )""")
-    
     c.execute(f"""CREATE TABLE IF NOT EXISTS emplacements (
-        id {auto_inc},
+        id {pk},
         nom TEXT UNIQUE NOT NULL
     )""")
-    
     c.execute(f"""CREATE TABLE IF NOT EXISTS zones (
-        id {auto_inc},
+        id {pk},
         nom TEXT NOT NULL,
         societe_id INTEGER NOT NULL
     )""")
-    
     c.execute(f"""CREATE TABLE IF NOT EXISTS clients (
-        id {auto_inc},
+        id {pk},
         telephone TEXT UNIQUE NOT NULL,
         password TEXT NOT NULL,
         nom TEXT
     )""")
-    
     conn.commit()
     conn.close()
-
-
 def generer_code():
     return "MBN-" + ''.join(random.choices(string.ascii_uppercase + string.digits, k=5))
 
@@ -504,6 +499,7 @@ init_db()
 
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=int(os.getenv('PORT', 5000)))
+
 
 
 
