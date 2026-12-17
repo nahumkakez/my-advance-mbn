@@ -130,10 +130,42 @@
             {% endif %}
         {% endwith %}
         {% block content %}{% endblock %}
-    </main>
+        <div style="margin-top: 30px; padding: 20px; background: #1a1a1a; border-radius: 8px; border-left: 5px solid #d90429; text-align: center;">
+        <h3 style="color: #fff; margin-bottom: 15px;">Installer l'application MBN Service</h3>
+        <p style="color: #aaa; margin-bottom: 15px;">Disponible sur Android, iPhone et Windows</p>
+        <div id="download-links" style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+            <a id="btn-android" href="#" style="background: #4caf50; color: #fff; padding: 12px 20px; border-radius: 6px; text-decoration: none; font-weight: bold; display: none;">Installer sur Android</a>
+            <a id="btn-iphone" href="#" style="background: #333; color: #fff; padding: 12px 20px; border-radius: 6px; text-decoration: none; font-weight: bold; display: none;">Installer sur iPhone</a>
+            <a id="btn-windows" href="https://github.com/nahumkakez/my-advance-mbn/releases/latest" target="_blank" style="background: #0078d4; color: #fff; padding: 12px 20px; border-radius: 6px; text-decoration: none; font-weight: bold; display: none;">Télécharger pour Windows (.exe)</a>
+        </div>
+        <p id="install-instructions" style="color: #ccc; font-size: 0.9em; margin-top: 15px;"></p>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var ua = navigator.userAgent || navigator.vendor || window.opera;
+            var btnAndroid = document.getElementById("btn-android");
+            var btnIphone = document.getElementById("btn-iphone");
+            var btnWindows = document.getElementById("btn-windows");
+            var instructions = document.getElementById("install-instructions");
+
+            if (/android/i.test(ua)) {
+                btnAndroid.style.display = "inline-block";
+                instructions.innerHTML = "Sur Android : ouvrez le menu de Chrome (⋮) puis cliquez sur <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong>.";
+            } else if (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) {
+                btnIphone.style.display = "inline-block";
+                instructions.innerHTML = "Sur iPhone : ouvrez Safari, cliquez sur le bouton <strong>Partager</strong> (icône carré avec flèche) puis sur <strong>Sur l'écran d'accueil</strong>.";
+            } else {
+                btnWindows.style.display = "inline-block";
+                instructions.innerHTML = "Sur PC : téléchargez l'application Windows (.exe) et double-cliquez dessus pour l'utiliser comme une vraie application.";
+            }
+        });
+    </script>
+</main>
     <footer>&copy; 2026 MBN Service - Réussir dans l'intégrité. Tous droits réservés.</footer>
 </body>
 </html>
+
 
 
 
