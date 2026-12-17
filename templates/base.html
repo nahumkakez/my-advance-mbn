@@ -105,6 +105,14 @@
             th { background: #ddd; color: black; }
         }
     </style>
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#d90429">
+    <link rel="apple-touch-icon" href="/static/logo.png">
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js');
+      }
+    </script>
 </head>
 <body>
     <header>
@@ -126,5 +134,7 @@
     <footer>&copy; 2026 MBN Service - Réussir dans l'intégrité. Tous droits réservés.</footer>
 </body>
 </html>
+
+
 
 

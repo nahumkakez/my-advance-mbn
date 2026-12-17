@@ -522,8 +522,13 @@ def auth():
     return render_template("auth.html")
 init_db()
 
+
+@app.route("/sw.js")
+def service_worker():
+    return app.send_static_file("sw.js")
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=int(os.getenv('PORT', 5000)))
+
 
 
 
