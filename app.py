@@ -97,6 +97,31 @@ def init_db():
         password TEXT NOT NULL,
         nom TEXT
     )""")
+    # ---- Donnees initiales (uniquement si tables vides) ----
+    c.execute("SELECT COUNT(*) FROM societes")
+    if list(c.fetchone().values())[0] == 0:
+        c.execute("INSERT INTO societes (nom) VALUES ('ELS SARL')")
+        c.execute("INSERT INTO societes (nom) VALUES ('MBN Group')")
+
+    c.execute("SELECT COUNT(*) FROM emplacements")
+    if list(c.fetchone().values())[0] == 0:
+        for ville in ['Lubumbashi', 'Kolwezi', 'Likasi', 'Fungurume', 'Kasumbalesa']:
+            c.execute("INSERT INTO emplacements (nom) VALUES (?)", (ville,))
+
+    c.execute("SELECT COUNT(*) FROM zones")
+    if list(c.fetchone().values())[0] == 0:
+        # Recuperer les ids des societes
+        c.execute("SELECT id, nom FROM societes")
+        rows = c.fetchall()
+        map_soc = {}
+        for r in rows:
+            d = dict(r)
+            map_soc[d['nom']] = d['id']
+        if 'ELS SARL' in map_soc:
+            c.execute("INSERT INTO zones (nom, societe_id) VALUES (?, ?)", ('Shop 1', map_soc['ELS SARL']))
+            c.execute("INSERT INTO zones (nom, societe_id) VALUES (?, ?)", ('Shop 2', map_soc['ELS SARL']))
+        if 'MBN Group' in map_soc:
+            c.execute("INSERT INTO zones (nom, societe_id) VALUES (?, ?)", ('Entrepot MBN', map_soc['MBN Group']))
     conn.commit()
     conn.close()
 def generer_code():
@@ -499,6 +524,7 @@ init_db()
 
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=int(os.getenv('PORT', 5000)))
+
 
 
 
