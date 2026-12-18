@@ -22,11 +22,16 @@ load_dotenv()
 
 app = Flask(__name__)
 
+app.secret_key = os.getenv("SECRET_KEY", "fallback_secret_key_change_me")
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
-limiter = Limiter(get_remote_address, app=app, default_limits=["200 per day", "50 per hour"], storage_uri="memory://")
 
-app.secret_key = os.getenv("SECRET_KEY", "fallback_secret_key_change_me")
+limiter = Limiter(
+    get_remote_address,
+    app=app,
+    default_limits=["1000 per day", "200 per hour"],
+    storage_uri="memory://",
+)
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
@@ -495,7 +500,7 @@ def logout_client():
     return redirect(url_for("auth"))
 
 @app.route("/auth", methods=["GET", "POST"])
-@limiter.limit("5 per minute")
+@limiter.limit("20 per minute", methods=["POST"])
 def auth():
     if request.method == "POST":
         identifiant = request.form.get("identifiant")
@@ -528,6 +533,7 @@ def service_worker():
     return app.send_static_file("sw.js")
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=int(os.getenv('PORT', 5000)))
+
 
 
 
